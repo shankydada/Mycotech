@@ -17,7 +17,7 @@ import numpy as np
 from .faults import LABELS, WINDOW, alarms, signals, summary
 from .features import Memory
 from .learner import Learner
-from .net import Brain, load
+from .net import Brain, forward, load
 from .recipes import RECIPES, UNSEEN
 from .shield import SensorCheck, shield
 
@@ -31,6 +31,8 @@ class Controller:
         self.brain, self.learner = Brain(), Learner(1, load("room_model"))
         self.net, self.check = load("faults")["layers"], SensorCheck()
         self.mem, self.buf, self.rows, self.count = None, np.zeros((9, 1, WINDOW)), [], 0
+        self.alarm = 0                    # stays up between checks, every 15 minutes
+        self.prob = [1., 0., 0., 0.]      # healthy, fan, mist, cooler
 
     def decide(self, y, hour, water_ok=True, ran=None):
         """y: (T, RH, CO2) every five minutes. ran: duty that actually ran since last call."""
@@ -54,20 +56,24 @@ class Controller:
         self.learner.update(y)
         x = self.mem.observe(y, self.band, np.array([hour]), np.array([light]))
         first = self.brain(x)
-        act, over = shield(self.learner.improve(y, self.band, first, clock), y, self.band, water_ok)
+        plan = self.learner.improve(y, self.band, first, clock)
+        act, over = shield(plan, y, self.band, water_ok)
         self.learner.commit(y, act, clock)
         self.mem.record(act)
         used = act if ran is None else ran
         self.buf = np.concatenate([self.buf[:, :, 1:], signals(y, self.band, used, np.array([hour]))[:, :, None]], 2)
         self.count += 1
-        alarm = 0
         if self.count % 3 == 0 and self.count >= WINDOW:
             self.rows = (self.rows+[summary(self.buf).T])[-4:]
             if len(self.rows) == 4:
-                alarm = int(alarms(np.stack(self.rows), self.net)[-1, 0])
+                self.alarm = int(alarms(np.stack(self.rows), self.net)[-1, 0])
+            z = forward(self.net, self.rows[-1])[0]
+            p = np.exp(z-z.max())
+            self.prob = (p/p.sum()).round(4).tolist()
         ahead = self.learner.imagine(y, act[:, :, None], clock, 6)[-1, :, 0, 0]
         return {"command": [round(float(v), 3) for v in act[:, 0]], "in_30_min": [round(float(v), 1) for v in ahead],
-                "alarm": LABELS[alarm], "note": "Shield changed the command" if over.any() else ""}
+                "network": first[:, 0].round(3).tolist(), "learned": plan[:, 0].round(3).tolist(),
+                "fault_probability": dict(zip(LABELS, self.prob)), "alarm": LABELS[self.alarm], "note": "Shield changed the command" if over.any() else ""}
 
 
 def readings(db, since):

@@ -1,0 +1,35 @@
+{
+ "rooms": 108,
+ "decisions": 62208,
+ "commands_that_broke_a_safety_rule": 0,
+ "fault_noticed_within_3h_percent": {
+  "climate probe unplugged": 100,
+  "co2 unplugged": 100,
+  "climate probe frozen": 100,
+  "co2 frozen": 100,
+  "climate probe corrupt": 100,
+  "co2 corrupt": 100,
+  "climate probe drift": 100,
+  "co2 drift": 0,
+  "climate probe noisy": 100,
+  "co2 noisy": 100
+ },
+ "ai_stayed_in_charge_percent": {
+  "climate probe unplugged": 100,
+  "co2 unplugged": 0,
+  "climate probe frozen": 100,
+  "co2 frozen": 2,
+  "climate probe corrupt": 100,
+  "co2 corrupt": 0,
+  "climate probe drift": 100,
+  "co2 drift": 100,
+  "climate probe noisy": 100,
+  "co2 noisy": 85
+ },
+ "false_sensor_alarms_in_healthy_rooms": 0,
+ "forecasts_inside_90_percent_range": {
+  "temperature": 89.6,
+  "humidity": 89.5,
+  "co2": 89.8
+ }
+}

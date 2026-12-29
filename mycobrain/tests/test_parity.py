@@ -11,8 +11,12 @@ from mycobrain.features import Memory
 from mycobrain.learner import Learner, clock_of
 from mycobrain.net import Brain, forward, load
 from mycobrain.recipes import RECIPES
+from mycobrain.sensorbus import FAULTS, Bus, Driver, fallback
 from mycobrain.shield import shield
 from mycobrain.twin import DT, Twin, outdoor, physics
+
+
+NAME = {"probe A": "A", "probe B": "B", "co2": "co2", "light": "light"}
 
 
 @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
@@ -57,6 +61,32 @@ class Parity(unittest.TestCase):
             for name, v in zip(("first", "act", "st", "feat", "p", "w"), py):
                 if js[name] is not None:
                     np.testing.assert_allclose(js[name], v, rtol=1e-6, atol=1e-6, err_msg=f"{name} at {k}")
+
+    def test_sensor_driver(self):
+        """The same sensor bytes must give the same verdict in the browser and on the Pi."""
+        rng, jobs, want = np.random.default_rng(4), [], []
+        for kind in FAULTS:
+            for name in Bus.ADDRESS:
+                bus, drv, run, ans = Bus(rng), Driver(), [], []
+                for k in range(40):
+                    if k == 5:
+                        bus.fault[name] = kind
+                    fr = bus.frames(22+rng.normal(0, .3), 88+rng.normal(0, 2), 900+rng.normal(0, 40), 450)
+                    climate, co2, state = drv.read(fr)
+                    safe = fallback(climate, [18, 24, 85, 95, 1000], k % 2 == 0)
+                    run.append({NAME[n]: list(f) if f else None for n, f in fr.items()})
+                    ans.append([list(climate) if climate else None, co2, [state[n] for n in NAME], safe])
+                jobs.append(run)
+                want.append(ans)
+        r = subprocess.run(["node", str(Path(__file__).with_name("parity_bus.cjs"))], input=json.dumps(jobs),
+                           capture_output=True, text=True, check=True)
+        for got, ans in zip(json.loads(r.stdout), want):
+            for g, w in zip(got, ans):
+                self.assertEqual(g[2], w[2])
+                for i in (0, 1, 3):
+                    self.assertEqual(g[i] is None, w[i] is None)
+                    if w[i] is not None:
+                        np.testing.assert_allclose(g[i], w[i], atol=1e-9)
 
 
 if __name__ == "__main__":

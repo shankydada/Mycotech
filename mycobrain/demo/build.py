@@ -59,6 +59,13 @@ def main():
         assert k in page, k
         page = page.replace(k, v)
     (out/"index.html").write_text(page)
+    d = payload()
+    small = json.dumps({k: d[k] for k in ("net", "prior", "faults", "recipes", "unseen", "season", "params_range")}, separators=(",", ":"))
+    lab = (HERE/"lab.html").read_text()
+    for k, v in {"@@STILL@@": img(HERE/"img/still.jpg"), "@@ENGINE@@": (HERE/"engine.js").read_text(), "@@LAB@@": (HERE/"lab.js").read_text(), "@@DATA@@": small}.items():
+        assert k in lab, k
+        lab = lab.replace(k, v)
+    (out/"lab.html").write_text(lab)
     (out/"room.js").write_bytes((HERE/"room.js").read_bytes())
     print("built", out/"index.html", len(page)//1024, "KB")
 

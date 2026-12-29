@@ -8,7 +8,7 @@ A trained neural network that runs the climate of a grow room, a digital twin to
 
 Every five minutes:
 
-1. `SensorCheck` rejects missing, impossible or frozen readings. Control then goes back to the GrowOS rules.
+1. `SensorCheck` rejects missing, impossible or frozen readings. Control then goes back to the GrowOS rules. The lab does the same from raw sensor bytes in `sensorbus.py`.
 2. `Memory` turns temperature, humidity, CO₂, the clock, the crop recipe and past commands into 25 inputs.
 3. `Brain`, a network with 6,019 weights (25 → 64 → 64 → 3), proposes fan, mist and cooler run time.
 4. `Learner` predicts the next readings for this room, corrects itself when the real ones arrive, and picks the best of 27 small variations. It may act only while its predictions beat two simple rivals.
@@ -33,6 +33,29 @@ These figures are for the network plus the safety shield, with live learning off
 With a small thermostat heater, the oyster result rises from 76.3% to 88.5% over the year. Most of what the AI cannot fix is the cold: January scores 29% without a heater.
 
 All results are in `results/` as JSON.
+
+## Simulation lab
+
+`website/lab.html` shows the whole loop live: virtual sensors, a simulated room, and the real controller. Amber parts are deterministic, mint parts are learned.
+
+| Deterministic: fixed rules | Probabilistic: learned estimates |
+|---|---|
+| Decode sensor bytes, check the checksum, refuse missing, frozen, impossible or conflicting readings | Control network: how hard to run fans, mist and cooler |
+| Recipe bands and light clock | Room model: what the air will be in 30 minutes, with a 90% range |
+| Safety shield on every command | Fault network: probability that a fan, mist line or cooler has failed |
+| Safe settings when there is no trustworthy reading | Live learning, used only while it beats two simple rivals |
+
+The network itself is repeatable: the same reading gives the same command. What is uncertain is whether its estimate fits the room.
+
+The Python lab runs `edge.Controller`, the class that reads the real GrowOS log, in a closed loop:
+
+```sh
+python -m mycobrain.lab --crop oyster --month 4 --days 4 --break "fan@30" --break "probe A:frozen@60" --break "co2:unplugged@80"
+python -m mycobrain.lab_exam                              # 108 rooms, writes results/lab.json
+python -m mycobrain.manual                                # hand-run room and electricity comparison
+```
+
+In 108 simulated rooms and 62,208 decisions no command broke a safety rule. Unplugged, frozen, badly wired and noisy sensors were noticed within three hours every time, with no false alarms in healthy rooms. About 90% of 30 minute forecasts fell inside their 90% range. **Blind spot:** a slow drift in the single CO₂ sensor was never noticed. Fit a second one, or check it in fresh air every month.
 
 ## Run it
 
