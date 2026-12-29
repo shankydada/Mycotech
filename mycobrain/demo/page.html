@@ -52,7 +52,8 @@ ul{margin:14px 0 0;padding-left:1.2em;max-width:68ch}li{margin-top:7px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 #tip{position:fixed;pointer-events:none;background:#16241d;color:#fff;border-radius:6px;padding:7px 10px;font-size:13px;display:none;z-index:9;white-space:pre}
 footer{background:#16241d;color:#b6c4ba}
-@media(max-width:860px){.two,.mind,.crops,.charts,.deck,.tri{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow button::after{display:none}.view{height:560px}.title p{display:none}.hud{top:78px;left:max(16px,4vw);right:auto;width:215px;padding:9px 13px}.hud b{font-size:18px}nav{gap:12px}.crops{gap:30px}.lab{display:none!important}}
+.film{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)}
+@media(max-width:860px){.film,.two,.mind,.crops,.charts,.deck,.tri{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow button::after{display:none}.view{height:560px}.title p{display:none}.hud{top:78px;left:max(16px,4vw);right:auto;width:215px;padding:9px 13px}.hud b{font-size:18px}nav{gap:12px}.crops{gap:30px}.lab{display:none!important}}
 </style></head><body>
 <nav><b>MycoTech</b><div class="scroll links"><a href="#live">Live room</a><a href="#compare">AI and rules</a><a href="#how">How it works</a><a href="#film">Film</a><a href="#results">Test results</a><a href="#learning">Self-learning</a><a href="#next">What is next</a></div></nav>
 <section id="live">
@@ -82,7 +83,7 @@ footer{background:#16241d;color:#b6c4ba}
  <p class="mute" style="margin-top:12px">Everything below runs on the controller inside the room. The network proposes, live learning adjusts, and fixed safety rules have the last word.</p>
  <div class="flow" id="flow"></div><div class="detail" id="detail"></div>
 </section>
-<section id="film"><div class="two" style="align-items:center"><div><h2>Watch one crop from straw to harvest</h2><p style="margin-top:12px">A 92 second technical film: sensing, deciding, acting, a 26 day oyster cycle, a night-time fan failure, and the crops that follow. It is a concept animation built from the same 3D model as the live room.</p></div><video controls preload="metadata" poster="@@POSTER@@" src="mycotech-film.mp4"></video></div></section>
+<section id="film"><div class="two film" style="align-items:center"><div><h2>Watch one crop from straw to harvest</h2><p style="margin-top:12px">A 92 second technical film: sensing, deciding, acting, a 26 day oyster cycle, a night-time fan failure, and the crops that follow. It is a concept animation built from the same 3D model as the live room.</p></div><video controls preload="metadata" poster="@@POSTER@@" src="mycotech-film.mp4"></video></div></section>
 <section class="sand" id="results">
  <h2 id="examTitle"></h2>
  <p style="margin-top:12px">Share of time that temperature, humidity and CO₂ were <b>all</b> inside the crop’s band. Full crop cycles in simulated rooms and weather that were never used in training. Every controller met the same rooms.</p>

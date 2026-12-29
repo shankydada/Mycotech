@@ -5,3 +5,6 @@ advice.csv
 *.db
 *.zip.tmp
 site/
+node_modules/
+film.out.js
+frames/
