@@ -58,6 +58,7 @@ python -m mycobrain.choose seed1.zip seed2.zip seed3.zip  # pick on validation r
 python -m mycobrain.fit_prior && python -m mycobrain.faults fit
 python -m mycobrain.evaluate trained                      # also: unseen, heater, noheater
 python -m mycobrain.selflearn
+python -m mycobrain.trace                                 # one recorded day and one fan failure, for the film and slides
 ```
 
 The finished website is in [`website/`](../website). Open `index.html` in Chrome or Edge; it works offline. To rebuild the 3D parts, run these in `mycobrain/demo`:

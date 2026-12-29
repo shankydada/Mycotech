@@ -1,0 +1,1 @@
+Copied from https://github.com/juanmarchetto/agent-skills/tree/871b3bd334f94c53120ea3548a7d3866b5fb8054/skills/hackathon-jury (MIT). Changed: added a project note at the top of SKILL.md. Demo files left out.
