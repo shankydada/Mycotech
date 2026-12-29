@@ -145,6 +145,6 @@ function draw3(dt){if(!room||!vis)return;const r=R.now,s=+$("stg").value,c=$("cr
   const q=$("room3d");TAGS.forEach(([k,d],i)=>{const[x,y,ok]=room.project(room.parts[k]),e=$("tags").children[i];let t,b=false;if(typeof d==="string"){b=r.state[d]!=="ok";t=(d==="co2"?"CO₂":"Probe "+d)+": "+(b?r.state[d]:d==="co2"?n0(r.val.co2)+" ppm":r.val[d][0].toFixed(1)+" °C")}else if(d===0){t=r.mode==="AI"?"AI in charge":"Safe settings"}else{const j=d===1?0:2;b=!!R.broken[j?"cool":"fan"];t=M3[j]+" "+pc(r.real[j])}
     e.textContent=t;e.className="lab"+(d==="co2"?" lo":"")+(b?" b":d===0&&r.mode==="AI"?" a":"");e.style.left=x*q.clientWidth+"px";e.style.top=y*q.clientHeight+"px";e.style.visibility=ok&&x>.06&&x<.94&&y>.2&&y<.8?"visible":"hidden"})}
 build();const ro=new ResizeObserver(()=>{charts(R.now);net(R.now)});ro.observe($("c0"));
-let was=performance.now();function loop(t){const dt=Math.min(.1,(t-was)/1000);was=t;if(playing){carry+=dt*rate;let n=0;while(carry>=1){carry--;tick();n++;if(demo){const s=DEMO[demo.i],read=t-demo.t>4200;if(s[3]?.()&&read||R.min>=demo.end&&read)next()}}if(n)paint()}draw3(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+let was=performance.now();function loop(t){const dt=Math.max(0,Math.min(.1,(t-was)/1000));was=t;if(playing){carry+=dt*rate;let n=0;while(carry>=1){carry--;tick();n++;if(demo){const s=DEMO[demo.i],read=t-demo.t>4200;if(s[3]?.()&&read||R.min>=demo.end&&read)next()}}if(n)paint()}draw3(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 }
 </script></body></html>

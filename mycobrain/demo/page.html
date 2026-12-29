@@ -245,7 +245,7 @@ $("faults").onclick=e=>{const k=e.target.dataset.k;if(k){broken[k]=!broken[k];pa
 const ro=new ResizeObserver(()=>{paint();learnPlot()});
 restart();learnPlot();ro.observe($("c0"));
 let last=0,drawn=0;
-const loop=t=>{const dt=Math.min(.2,(t-last)/1000);last=t;if(playing){carry+=dt*rate;while(carry>=1){step();carry--}}animate(dt);if(t-drawn>160){drawn=t;if(playing)paint()}requestAnimationFrame(loop)};
+const loop=t=>{const dt=Math.max(0,Math.min(.2,(t-last)/1000));last=t;if(playing){carry+=dt*rate;while(carry>=1){step();carry--}}animate(dt);if(t-drawn>160){drawn=t;if(playing)paint()}requestAnimationFrame(loop)};
 requestAnimationFrame(loop);
 }
 </script></body></html>
