@@ -1,0 +1,57 @@
+{
+ "labels": [
+  "Healthy",
+  "Fan not moving air",
+  "Mist not arriving",
+  "Cooler not cooling"
+ ],
+ "rooms": 2000,
+ "confusion": [
+  [
+   482,
+   3,
+   0,
+   9
+  ],
+  [
+   188,
+   290,
+   0,
+   5
+  ],
+  [
+   137,
+   0,
+   408,
+   3
+  ],
+  [
+   129,
+   0,
+   1,
+   345
+  ]
+ ],
+ "caught_percent": {
+  "Fan not moving air": 60.0,
+  "Mist not arriving": 74.5,
+  "Cooler not cooling": 72.6
+ },
+ "caught_when_needed_percent": {
+  "Fan not moving air": 80.2,
+  "Mist not arriving": 95.5,
+  "Cooler not cooling": 94.5
+ },
+ "rooms_when_needed": {
+  "Fan not moving air": 339,
+  "Mist not arriving": 419,
+  "Cooler not cooling": 364
+ },
+ "wrong_machine_percent": 0.6,
+ "median_hours": {
+  "Fan not moving air": 1.5,
+  "Mist not arriving": 2.5,
+  "Cooler not cooling": 1.2
+ },
+ "false_alarms_per_room_per_30_days": 0.35
+}

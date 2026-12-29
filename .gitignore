@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+advice.csv
+*.db
+*.zip.tmp
+site/
