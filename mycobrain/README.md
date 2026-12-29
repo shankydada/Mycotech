@@ -66,9 +66,9 @@ The finished website is in [`website/`](../website). Open `index.html` in Chrome
 ```sh
 npm install
 npm run room                                              # writes room.js, then run build.py again
-npm run film && node render.cjs 0 1 0.75 frames           # draws all 2,208 film frames
-ffmpeg -framerate 24 -i frames/%05d.jpg -c:v libx264 -crf 28 -pix_fmt yuv420p mycotech-film.mp4
 ```
+
+The film has its own folder: [`film/`](film).
 
 ## How it was trained
 

@@ -1,0 +1,2 @@
+From https://github.com/roble3/cc-blender-skill/tree/a2634b588e80265e796aa53f8ab178d75105c2af/plugin/skills/blender-rendering (MIT).
+Changed: the "MCP backend" section is replaced by a project note. The evals folder is left out.
