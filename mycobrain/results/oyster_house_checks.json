@@ -1,0 +1,55 @@
+{
+ "scored_after_day": 7,
+ "checked": 10364,
+ "mean_error": {
+  "temperature": {
+   "no change": 0.271,
+   "usual at this time": 0.178,
+   "stopped after a week": 0.249,
+   "live": 0.17
+  },
+  "humidity": {
+   "no change": 2.337,
+   "usual at this time": 1.713,
+   "stopped after a week": 2.106,
+   "live": 1.527
+  },
+  "co2": {
+   "no change": 22.889,
+   "usual at this time": 16.402,
+   "stopped after a week": 20.869,
+   "live": 14.88
+  }
+ },
+ "live_better_than_pct": {
+  "temperature": {
+   "no change": 37.2,
+   "usual at this time": 4.5,
+   "stopped after a week": 31.6
+  },
+  "humidity": {
+   "no change": 34.6,
+   "usual at this time": 10.9,
+   "stopped after a week": 27.5
+  },
+  "co2": {
+   "no change": 35.0,
+   "usual at this time": 9.3,
+   "stopped after a week": 28.7
+  }
+ },
+ "climate": {
+  "readings": 12463,
+  "band": [
+   20,
+   26,
+   85,
+   93
+  ],
+  "temperature_right_pct": 32.9,
+  "humidity_right_pct": 48.0,
+  "both_right_pct": 18.8,
+  "both_right_wide_band_20_30_80_95_pct": 76.7,
+  "co2_note": "The maker states about 200 ppm of error for this CO2 sensor, so no share is given"
+ }
+}

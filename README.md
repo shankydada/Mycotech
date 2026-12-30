@@ -11,4 +11,4 @@ AI climate control for mushroom rooms, and later for other crops grown indoors.
 - [`presentation/`](presentation): the pitch deck.
 - `MycoTech-GrowOS-Pilot.zip`: sensor, relay and dashboard software for a Raspberry Pi.
 
-The grow room is simulated. The weather is measured, and live learning was also tested on a recording of a real office room. No crop has been grown under the AI. A supervised pilot in a real mushroom room is the next step.
+The grow room is simulated. The weather is measured, and live learning was also tested on 46 days of readings from a real oyster mushroom house in Thailand. No crop has been grown under the AI. A supervised pilot in a real mushroom room is the next step.

@@ -1,0 +1,64 @@
+{
+ "recording": "oyster_house",
+ "from": "2026-09-07 09:25:00",
+ "to": "2026-10-23 23:55:00",
+ "targets": {
+  "temperature": {
+   "checked": 12374,
+   "changes_noticed": 15,
+   "error": {
+    "no change": 0.258,
+    "routine": 0.181,
+    "linear": 0.176,
+    "forest": 0.188,
+    "used": 0.17
+   },
+   "better_than_no_change_pct": 33.8,
+   "range_was_right_pct": 90.1,
+   "gain_by_quarter_pct": [
+    10.2,
+    37.4,
+    32.1,
+    46.6
+   ]
+  },
+  "humidity": {
+   "checked": 12374,
+   "changes_noticed": 38,
+   "error": {
+    "no change": 2.277,
+    "routine": 1.803,
+    "linear": 1.61,
+    "forest": 1.619,
+    "used": 1.548
+   },
+   "better_than_no_change_pct": 32.0,
+   "range_was_right_pct": 90.0,
+   "gain_by_quarter_pct": [
+    13.9,
+    38.3,
+    29.6,
+    39.8
+   ]
+  },
+  "co2": {
+   "checked": 12374,
+   "changes_noticed": 10,
+   "error": {
+    "no change": 22.457,
+    "routine": 17.537,
+    "linear": 15.831,
+    "forest": 16.02,
+    "used": 15.275
+   },
+   "better_than_no_change_pct": 32.0,
+   "range_was_right_pct": 90.1,
+   "gain_by_quarter_pct": [
+    12.8,
+    37.0,
+    30.3,
+    41.4
+   ]
+  }
+ }
+}

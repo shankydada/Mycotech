@@ -22,17 +22,18 @@ def copy(exam, learn, fault):
     drop = lambda x: round(100*(1-mean(x["error_live"][7:])/mean(x["error_factory"][7:])))
     lo, hi = min(x["gain"]["rules"]["points"] for x in t.values()), max(x["gain"]["rules"]["points"] for x in t.values())
     return {
-        "examTitle": f"On crops it trained for, the AI held the full climate band {lo:.0f} to {hi:.0f} points more of the time than sensor rules",
+        "examTitle": f"On crops it trained for, the AI held the full climate band {lo:.0f} to {hi:.0f} points more of the time than sensor rules, in real Patna weather",
         "newTitle": f"New crops from a recipe alone: {', '.join(f'{k} {v['mean']['brain']['ok']:.0f}%' for k, v in u.items())} of the time in band",
         "learnKind": "usual",
         "learnTitle": f"Learning on the job added {usual['live_minus_frozen']:.1f} points of time in band",
-        "learnText": f"Each room gets its own model, corrected every five minutes. Over 14 days in {usual['rooms']} new rooms, the learning controller beat the same network with learning switched off by {usual['live_minus_frozen']:.1f} points (95% interval {usual['ci'][0]:.1f} to {usual['ci'][1]:.1f}) and used {100*(1-usual['kwh_day']['live']/usual['kwh_day']['frozen']):.0f}% less power. "
-                     f"In rooms unlike its training rooms, prediction error fell {drop(s)}%, but time in band did not clearly change ({s['live_minus_frozen']:+.1f} points, {s['ci'][0]:+.1f} to {s['ci'][1]:+.1f}), because the machines were already at their limit.",
+        "learnText": f"Each room gets its own model, corrected every five minutes. Over 14 days in {usual['rooms']} new rooms with real Patna weather, the learning controller beat the same network with learning switched off by {usual['live_minus_frozen']:.1f} points (95% interval {usual['ci'][0]:.1f} to {usual['ci'][1]:.1f}) and used {100*(1-usual['kwh_day']['live']/usual['kwh_day']['frozen']):.0f}% less power. "
+                     f"In an earlier test, in rooms unlike its training rooms, prediction error fell {drop(s)}%, but time in band did not clearly change ({s['live_minus_frozen']:+.1f} points, {s['ci'][0]:+.1f} to {s['ci'][1]:+.1f}), because the machines were already at their limit.",
         "faultText": f"{fault['rooms']:,} simulated rooms, each with one random failure or none. When the failed machine was needed, the alarm network named it this often. It blamed the wrong machine in {fault['wrong_machine_percent']}% of failures and raised {fault['false_alarms_per_room_per_30_days']} false alarms per room per 30 days. A failure in a machine that is not needed often shows no sign, so it stays silent.",
         "truth": [
-            "<b>Real:</b> the networks, their training, the live learning, and every test number here. The same weights run in Python and in this page.",
+            "<b>Real:</b> the networks, their training, the live learning, and every test number here. The scores belong to the version trained on real weather. The rooms on this page run our first trained version.",
+            "<b>Real:</b> the weather in the tests, measured in Patna from 2023 to 2025. Live learning was also tested on 46 days of readings from a real oyster mushroom house in Thailand.",
             "<b>Real:</b> our hand-grown milky and oyster trials, shown here.",
-            "<b>Simulated:</b> the rooms, the weather and the sensor readings. The physics uses heat, moisture and CO₂ balances with approximate Patna climate averages.",
+            "<b>Simulated:</b> every room and its sensor readings, using heat, moisture and CO₂ balances. On this page the weather is simulated too.",
             "<b>Not shown yet:</b> any gain in yield, savings or crop loss. Only a real grow cycle can measure those.",
             "<b>Next:</b> run beside the real sensors in advice-only mode, compare with the grower’s own choices, then take supervised control of one machine at a time.",
         ],
@@ -40,8 +41,9 @@ def copy(exam, learn, fault):
 
 
 def payload():
-    exam = {"trained_crops": read("results/exam_trained.json"), "unseen_crops": read("results/exam_unseen.json")}
-    learn, fault = read("results/selflearn.json"), read("results/faults.json")
+    exam = {"trained_crops": read("results/exam_real.json"), "unseen_crops": read("results/exam_real_unseen.json")}
+    learn = {"usual": read("results/selflearn_real.json")["real"], "strange": read("results/selflearn.json")["strange"]}
+    fault = read("results/faults_real.json")
     net = read("weights/controller.json")
     return dict(net=net["layers"], params=net["parameters"], prior=read("weights/room_model.json"), faults=read("weights/faults.json"),
                 tuned=read("baselines.json"), recipes=RECIPES, unseen=UNSEEN, season=SEASON, exam=exam, learn=learn,

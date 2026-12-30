@@ -1,5 +1,6 @@
 """Read a recorded CSV and give five-minute means: slot, time, (T, RH, CO2), light."""
 import csv
+import gzip
 from datetime import datetime, timezone
 
 NAMES = {"temperature": ("temperature", "temp", "t"), "humidity": ("humidity", "rh", "h"),
@@ -13,7 +14,7 @@ def slot(t):
 def read(*paths):
     bins = {}
     for p in paths:
-        with open(p, newline="", encoding="utf-8-sig") as f:
+        with (gzip.open if str(p).endswith(".gz") else open)(p, "rt", newline="", encoding="utf-8-sig") as f:
             rows = csv.reader(f)
             head = [h.strip().lower() for h in next(rows)]
             for r in rows:

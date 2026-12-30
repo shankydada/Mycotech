@@ -8,17 +8,18 @@
    "changes_noticed": 1,
    "error": {
     "no change": 0.129,
-    "linear": 0.106,
-    "forest": 0.119,
-    "used": 0.109
+    "routine": 0.122,
+    "linear": 0.103,
+    "forest": 0.115,
+    "used": 0.107
    },
-   "better_than_no_change_pct": 15.4,
-   "range_was_right_pct": 90.1,
+   "better_than_no_change_pct": 17.2,
+   "range_was_right_pct": 90.0,
    "gain_by_quarter_pct": [
-    16.5,
-    13.3,
-    19.6,
-    11.0
+    15.2,
+    16.1,
+    23.7,
+    13.1
    ]
   },
   "humidity": {
@@ -26,17 +27,18 @@
    "changes_noticed": 1,
    "error": {
     "no change": 0.352,
+    "routine": 0.377,
     "linear": 0.281,
-    "forest": 0.307,
-    "used": 0.278
+    "forest": 0.319,
+    "used": 0.288
    },
-   "better_than_no_change_pct": 20.9,
+   "better_than_no_change_pct": 18.1,
    "range_was_right_pct": 90.1,
    "gain_by_quarter_pct": [
-    19.3,
-    28.1,
-    10.5,
-    28.0
+    15.0,
+    26.2,
+    6.6,
+    27.4
    ]
   },
   "co2": {
@@ -44,17 +46,18 @@
    "changes_noticed": 11,
    "error": {
     "no change": 32.104,
-    "linear": 30.739,
-    "forest": 27.982,
-    "used": 26.99
+    "routine": 38.246,
+    "linear": 30.435,
+    "forest": 27.211,
+    "used": 26.624
    },
-   "better_than_no_change_pct": 15.9,
+   "better_than_no_change_pct": 17.1,
    "range_was_right_pct": 90.0,
    "gain_by_quarter_pct": [
-    26.4,
-    35.9,
-    -1.1,
-    -2.9
+    26.3,
+    36.4,
+    -3.5,
+    2.9
    ]
   }
  }

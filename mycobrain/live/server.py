@@ -61,7 +61,7 @@ class LiveLab:
         self.db = sqlite3.connect(self.folder/"readings.db", check_same_thread=False)
         self.db.execute("""CREATE TABLE IF NOT EXISTS five_minutes(slot INTEGER PRIMARY KEY, temperature REAL, humidity REAL,
                            co2 REAL, light REAL, fan REAL, mist REAL, cooler REAL, samples INTEGER, kind TEXT)""")
-        self.brain_file = self.folder/"learned.pkl"
+        self.brain_file = self.folder/"learned_v2.pkl"
         self.ai, self.fc, self.ran = Controller(self.stage, real=True), Forecaster(), None
         self.events, self.history, self.bin, self.now = deque(maxlen=60), deque(maxlen=288), {}, None
         self.answer, self.forecast, self.refused, self.saved = {}, None, 0, 0

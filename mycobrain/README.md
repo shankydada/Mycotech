@@ -2,14 +2,14 @@
 
 A trained neural network that runs the climate of a grow room, a digital twin to train and test it in, and a live learner that adapts to each room while it runs.
 
-**Status:** trained and examined in simulated rooms, now with measured Patna weather. Live learning has also been tested on readings recorded in a real office room. It has not run a mushroom room or grown a crop, and no gain in yield, savings or crop loss has been measured.
+**Status:** trained and examined in simulated rooms, now with measured Patna weather. Live learning has also been tested on 46 days of readings from a real oyster mushroom house. The AI has not controlled a real room or grown a crop, and no gain in yield, savings or crop loss has been measured.
 
 ## Real data
 
 | Part | Data |
 |---|---|
 | Weather | **Measured.** 93,000 hours from Patna airport. 2015 to 2021 for training and tuning, 2022 for choosing, 2023 to 2025 only for the exam |
-| Live learning | **Measured.** 16 days of temperature, humidity and CO₂ from one real office room |
+| Live learning | **Measured.** 46 days from a real oyster mushroom house in Thailand, run by timers, and 16 days from one real office room |
 | Grow room, crop and machines | **Simulated.** Physics, not recordings |
 
 Share of time with temperature, humidity and CO₂ all in band, on 2023 to 2025 weather. Oyster uses the stricter 800 ppm limit here, so do not compare this table with the older one below.
@@ -22,7 +22,10 @@ Share of time with temperature, humidity and CO₂ all in band, on 2023 to 2025 
 
 All rivals were tuned again on the same training years. Retraining on real weather added about 1.6 to 1.9 points over the first network.
 
-- **Live learning, real recording:** forecasts 30 minutes ahead were 15% (temperature), 21% (humidity) and 16% (CO₂) better than assuming no change. The 90% range was right 90% of the time. In the last half of the recording CO₂ was no better than no change.
+- **Live learning, real oyster house:** 12,374 forecasts, each scored before the AI saw the answer. Forecasts 30 minutes ahead were 34% (temperature), 32% (humidity) and 32% (CO₂) better than assuming no change. The 90% range was right 90% of the time. After the first week they were 5%, 11% and 9% better than "the usual change at this time of day", and 32%, 28% and 29% better than a copy that stopped learning after a week.
+  - *How we got there:* the first version, run untouched, was 22 to 25% better than no change but 3 to 12% **worse** than the time-of-day rule, because this house runs on a timer. We then gave the learner that daily routine as an input. So the numbers above are not from a first look at this recording.
+- **The same house, no AI involved:** temperature and humidity were both inside our oyster fruiting band (20 to 26 °C, 85 to 93%) 19% of the time, or 77% on a wider band (20 to 30 °C, 80 to 95%). The crop stage was not recorded.
+- **Live learning, real office:** 17% (temperature), 18% (humidity) and 17% (CO₂) better than no change. In the last half of the recording CO₂ gained almost nothing.
 - **Live learning, control:** +1.1 points in 288 simulated rooms with 2023 to 2025 weather (95% interval 0.7 to 1.5), using 3% less electricity.
 - **Fault alarm, complete controller:** named 59 of 60 machines that broke while they were needed. 9 false alarms in 360 healthy room-days.
 
@@ -57,6 +60,9 @@ python -m mycobrain.train 1 10e6 runs/r1 real
 python -m mycobrain.choose real runs/r1.zip
 python -m mycobrain.evaluate real
 python -m mycobrain.live.replay_exam office mycobrain/data/office_recording.csv
+python -m mycobrain.live.replay_exam oyster_house mycobrain/data/oyster_house_recording.csv.gz
+python -m mycobrain.live.farm_checks
+python -m mycobrain.manual real
 python -m mycobrain.live.alarm_exam
 ```
 

@@ -1,6 +1,6 @@
 """How does a room run by hand compare, and where does the electricity go?
 
-    python -m mycobrain.manual
+    python -m mycobrain.manual          (add "real" for measured 2023-2025 Patna weather)
 
 Uses the same rooms, weather and sensor noise as evaluate.py. The hand routine is OUR
 ASSUMPTION of a careful grower, not a measured one: six visits a day from 06:00 to
@@ -8,17 +8,19 @@ ASSUMPTION of a careful grower, not a measured one: six visits a day from 06:00 
 the fans for 30 minutes. Nobody visits at night. "hand" has no cooler. "hand_ac" adds
 an ordinary air conditioner on its own thermostat."""
 import json
+import sys
 from multiprocessing import Pool
 import numpy as np
 
 from .baselines import tuned
 from .evaluate import ROOMS, SEED
 from .features import Memory
-from .net import Brain, HERE
+from .net import Brain, HERE, load
 from .recipes import RECIPES, SEASON
 from .score import violation
 from .shield import shield
 from .twin import Twin
+from .weather import EXAM, RealTwin
 
 VISITS = (6, 9, 12, 15, 18, 21)
 NAMES = ["hand", "hand_ac", "rules", "pi", "brain"]
@@ -42,16 +44,20 @@ class Hand:
 
 
 def cycle(job):
-    crop, name, per, co2 = job
+    crop, name, per, co2, real = job
     months = SEASON[crop]
     rooms = per*len(months)
-    tw = Twin(rooms, SEED+sum(map(ord, crop)))
+    seed = SEED+sum(map(ord, crop))
+    span = sum(s[1] for s in RECIPES[crop])
+    tw = RealTwin(rooms, seed, EXAM, span+1) if real else Twin(rooms, seed)
     month = np.repeat(np.array(months), per)
     i, mem = np.arange(rooms), Memory(rooms)
-    brain = Brain(None) if name == "brain" else None
-    ctl = Hand(rooms, name == "hand_ac") if name[:4] == "hand" else None if brain else tuned(name, rooms)
+    brain = Brain(load("controller_real")["layers"] if real else None) if name == "brain" else None
+    ctl = Hand(rooms, name == "hand_ac") if name[:4] == "hand" else None if brain else tuned(name, rooms, real)
     ok, n, day, use = np.zeros((4, rooms)), 0, 0, np.zeros((4, rooms))
     tw.month[:] = month
+    if real:
+        tw.begin(i, month)
     for s, (_, days, *rest) in enumerate(RECIPES[crop]):
         rest[4] = min(rest[4], co2) if rest[4] <= 1000 else rest[4]
         tw.set_stage(i, np.repeat(np.array([rest], float).T, rooms, 1))
@@ -87,12 +93,13 @@ def cycle(job):
 
 
 if __name__ == "__main__":
-    jobs = [(c, n, ROOMS, 1000) for c in RECIPES for n in NAMES]
-    jobs += [("oyster", n, ROOMS, 800) for n in NAMES[2:]]
+    REAL = "real" in sys.argv
+    jobs = [(c, n, ROOMS, 1000, REAL) for c in RECIPES for n in NAMES]
+    jobs += [("oyster", n, ROOMS, 800, REAL) for n in (NAMES if REAL else NAMES[2:])]
     with Pool(4) as pool:
         rows = pool.map(cycle, jobs, chunksize=1)
     res = {}
     for c, n, co2, r in rows:
         res.setdefault(c+("" if co2 == 1000 else f"_co2_{co2}"), {})[n] = r
         print(c, co2, n, r["ok"], r["t"], r["h"], r["c"], r["kwh_total"], r["kwh_day"])
-    (HERE/"results/manual.json").write_text(json.dumps(res, indent=1))
+    (HERE/f"results/manual{'_real' if REAL else ''}.json").write_text(json.dumps(res, indent=1))
