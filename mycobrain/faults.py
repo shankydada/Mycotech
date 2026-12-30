@@ -10,8 +10,15 @@ import numpy as np
 from .env import Core
 from .features import Memory
 from .net import Brain, HERE, forward, load
+from .weather import EXAM, TRAIN
 
 LABELS = ["Healthy", "Fan not moving air", "Mist not arriving", "Cooler not cooling"]
+REAL = "real" in sys.argv
+BRAIN = "controller_real" if REAL else "controller"
+NAME = "faults_real" if REAL else "faults"
+# How sure it must be for an hour before it warns. The stricter level for real weather was chosen
+# on 2022: at .9 a small cooler in a heatwave was too often called broken.
+LEVEL = .98 if REAL else .9
 CHANNELS, WINDOW = 9, 24        # two hours
 IN_USE = .05                    # a failure matters if the machine was wanted at least 5% of the time
 
@@ -35,8 +42,8 @@ def summary(buf):
 
 def collect(job):
     """Rooms run three days; each may lose one device at a random time."""
-    seed, n, days = job
-    core, brain = Core(n, seed), Brain()
+    seed, n, days, years, weights = job
+    core, brain = Core(n, seed, years), Brain(load(weights)["layers"])
     tw, r = core.t, np.random.default_rng(seed+1)
     core.age[:] = 0
     kind = r.integers(0, 4, n)
@@ -64,7 +71,7 @@ def fit(steps=6000):
     torch.manual_seed(0)
     torch.set_num_threads(4)
     with Pool(4) as p:
-        parts = p.map(collect, [(5000+i, 500, 4) for i in range(12)])
+        parts = p.map(collect, [(5000+i, 500, 4, TRAIN if REAL else None, BRAIN) for i in range(12)])
     X = np.concatenate([p[0].reshape(-1, p[0].shape[2]) for p in parts])
     Y = np.concatenate([p[1].ravel() for p in parts])
     T = np.concatenate([p[2].ravel() for p in parts])
@@ -84,7 +91,7 @@ def fit(steps=6000):
     ls = [(np.round(m.weight.detach().numpy().astype(float), 5).tolist(),
            np.round(m.bias.detach().numpy().astype(float), 5).tolist()) for m in net if hasattr(m, "weight")]
     n = sum(np.size(w)+np.size(b) for w, b in ls)
-    (HERE/"weights/faults.json").write_text(json.dumps({"labels": LABELS, "parameters": n, "layers": ls}))
+    (HERE/f"weights/{NAME}.json").write_text(json.dumps({"labels": LABELS, "parameters": n, "level": LEVEL, "layers": ls}))
 
 
 def alarms(X, layers, level=.9, hold=4):
@@ -100,12 +107,13 @@ def alarms(X, layers, level=.9, hold=4):
 
 
 def exam():
-    layers = load("faults")["layers"]
+    net = load(NAME)
+    layers, level = net["layers"], net.get("level", .9)
     with Pool(4) as p:
-        parts = p.map(collect, [(990_000+i, 500, 4) for i in range(4)])
+        parts = p.map(collect, [(990_000+i, 500, 4, EXAM if REAL else None, BRAIN) for i in range(4)])
     conf, need, delay, false_days, days = np.zeros((4, 4), int), np.zeros((4, 2), int), {1: [], 2: [], 3: []}, 0, 0.0
     for X, Y, T, kind, asked in parts:
-        a = alarms(X, layers)
+        a = alarms(X, layers, level)
         for j in range(X.shape[1]):
             pre = a[(T[:, j] <= 0) | (kind[j] == 0), j]
             days += len(pre)*15/1440
@@ -133,4 +141,4 @@ if __name__ == "__main__":
     res = exam()
     print(json.dumps(res, indent=1))
     (HERE/"results").mkdir(exist_ok=True)
-    (HERE/"results/faults.json").write_text(json.dumps(res, indent=1))
+    (HERE/f"results/{NAME}.json").write_text(json.dumps(res, indent=1))

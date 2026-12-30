@@ -7,19 +7,21 @@ import numpy as np
 from stable_baselines3.common.vec_env import VecEnv
 
 from .features import Memory, N_OBS
-from .recipes import RECIPES
+from .recipes import RECIPES, STRICT
 from .score import reward
 from .twin import Twin
+from .weather import RealTwin
 
 HORIZON = 288*2     # two days per training episode
 STAGES = [s[2:] for crop in RECIPES.values() for s in crop]
+REAL_STAGES = [s[2:] for crop in STRICT.values() for s in crop]
 
 
-def random_stage(r):
+def random_stage(r, stages=STAGES):
     """Half real mushroom stages, half invented ones, so the network learns to follow
     any recipe instead of memorising three crops."""
     if r.random() < .5:
-        return STAGES[r.integers(len(STAGES))]
+        return stages[r.integers(len(stages))]
     t, h = r.uniform(12, 30), r.uniform(45, 88)
     plant = r.random() < .4
     return (t, t+r.uniform(3, 7), h, min(96, h+r.uniform(8, 16)),
@@ -29,8 +31,11 @@ def random_stage(r):
 
 
 class Core:
-    def __init__(self, n, seed):
-        self.n, self.t = n, Twin(n, seed)
+    """years: None for the synthetic climate, or the years of measured Patna weather to use."""
+
+    def __init__(self, n, seed, years=None):
+        self.n, self.years = n, years
+        self.t = Twin(n, seed) if years is None else RealTwin(n, seed, years, days=6)
         self.mem = Memory(n)
         self.age = np.zeros(n, int)
         self.start(np.arange(n))
@@ -39,9 +44,11 @@ class Core:
     def start(self, i):
         t, r = self.t, self.t.rng
         t.reset(i)
-        t.set_stage(i, np.array([random_stage(r) for _ in i]).T)
+        t.set_stage(i, np.array([random_stage(r, STAGES if self.years is None else REAL_STAGES) for _ in i]).T)
         t.month[i] = r.integers(0, 12, len(i))
         t.minute[i] = r.integers(0, 1440, len(i))
+        if self.years is not None:
+            t.begin(i, t.month[i])
         far = r.random(len(i)) < .3
         t.place(i[~far])
         t.place(i[far], near=False)
@@ -63,8 +70,8 @@ class Core:
 
 
 class GrowVec(VecEnv):
-    def __init__(self, n, seed):
-        self.core = Core(n, seed)
+    def __init__(self, n, seed, years=None):
+        self.core = Core(n, seed, years)
         super().__init__(n, gym.spaces.Box(-4, 4, (N_OBS,), np.float32),
                          gym.spaces.Box(-1, 1, (3,), np.float32))
         self.ret, self.len = np.zeros(n), np.zeros(n, int)

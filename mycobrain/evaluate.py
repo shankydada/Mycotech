@@ -9,11 +9,12 @@ import numpy as np
 
 from .baselines import tuned
 from .features import Memory
-from .net import Brain, HERE
-from .recipes import RECIPES, SEASON, UNSEEN
+from .net import Brain, HERE, load
+from .recipes import RECIPES, SEASON, STRICT, UNSEEN
 from .score import violation
 from .shield import shield
 from .twin import Twin
+from .weather import EXAM, RealTwin
 
 ROOMS = 24                 # different simulated rooms per crop and start month
 SEED = 900_000             # far away from training (1-3) and tuning (11) seeds
@@ -22,19 +23,23 @@ NAMES = ["timer", "rules", "pi", "brain"]
 
 def cycle(job):
     """One crop and controller, all start months side by side. Returns months x rooms."""
-    crop, months, name, layers, per, guard, heater = job
-    stages = {**RECIPES, **UNSEEN}[crop]
+    crop, months, name, layers, per, guard, heater, years = job
+    stages = {**(STRICT if years else RECIPES), **UNSEEN}[crop]
     rooms = per*len(months)
-    tw = Twin(rooms, SEED+sum(map(ord, crop)))      # same seed for every controller
+    seed = SEED+sum(map(ord, crop))                 # same seed for every controller
+    span = sum(s[1] for s in stages)
+    tw = RealTwin(rooms, seed, years, span+1) if years else Twin(rooms, seed)
     month = np.repeat(np.array(months), per)
     tw.heater = heater
     i = np.arange(rooms)
     brain = Brain(layers) if name == "brain" else None
-    ctl = None if brain else tuned(name, rooms)
+    ctl = None if brain else tuned(name, rooms, bool(years))
     mem = Memory(rooms)
     tot = dict(ok=0, t=0, h=0, c=0, stress=0, kwh=0, litres=0, moves=0)
     n, day, trace, last = 0, 0, [], np.zeros((3, rooms))
     tw.month[:] = month
+    if years:
+        tw.begin(i, month)
     for s, (_, days, *rest) in enumerate(stages):
         tw.set_stage(i, np.repeat(np.array([rest], float).T, rooms, 1))
         if s == 0:
@@ -79,9 +84,11 @@ def ci(d, r):
     return [round(float(q), 2) for q in np.percentile(m, [2.5, 97.5])]
 
 
-def main(crops, rooms=ROOMS, layers=None, heater=0, season=SEASON):
+def main(crops, rooms=ROOMS, layers=None, heater=0, season=SEASON, years=None):
     book = {**RECIPES, **UNSEEN}
-    jobs = [(c, season[c], name, layers, rooms, True, heater) for c in crops for name in NAMES]
+    if years and layers is None:
+        layers = load("controller_real")["layers"]
+    jobs = [(c, season[c], name, layers, rooms, True, heater, years) for c in crops for name in NAMES]
     jobs.sort(key=lambda j: -sum(s[1] for s in book[j[0]]))
     with Pool(4) as pool:
         rows = pool.map(cycle, jobs, chunksize=1)
@@ -115,6 +122,8 @@ if __name__ == "__main__":
     part = sys.argv[1]
     every = {c: list(range(12)) for c in RECIPES}
     res = {"trained": lambda: main(list(RECIPES)), "unseen": lambda: main(list(UNSEEN)),
+           "real": lambda: main(list(RECIPES), years=EXAM), "real_unseen": lambda: main(list(UNSEEN), years=EXAM),
+           "real_heater": lambda: main(list(RECIPES), heater=2000, season=every, years=EXAM),
            "heater": lambda: main(list(RECIPES), heater=2000, season=every),
            "noheater": lambda: main(list(RECIPES), season=every)}[part]()
     show(res)

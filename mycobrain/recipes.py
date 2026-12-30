@@ -26,6 +26,10 @@ RECIPES = {
     ],
 }
 
+# Published oyster guidance puts the CO2 limit for forming and growing caps at 800 ppm.
+# The first exam used 1000; everything trained or examined on real weather uses this one.
+STRICT = {**RECIPES, "oyster": [s if s[6] > 1000 else (*s[:6], 800, *s[7:]) for s in RECIPES["oyster"]]}
+
 # Never shown to the network during training. Used only for the transfer test.
 UNSEEN = {
     "saffron": [("Flowering", 14, 15, 18, 72, 85, 1200, 8, -0.1)],

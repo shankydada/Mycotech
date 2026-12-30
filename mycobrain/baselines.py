@@ -70,5 +70,7 @@ class PI:
 CLASSES = {"timer": Timer, "rules": Rules, "pi": PI}
 
 
-def tuned(name, n):
-    return CLASSES[name](n, json.loads(TUNED.read_text())[name])
+def tuned(name, n, real=False):
+    """real: settings found on measured 2015-2021 Patna weather."""
+    path = TUNED.with_name("baselines_real.json") if real else TUNED
+    return CLASSES[name](n, json.loads(path.read_text())[name])

@@ -8,3 +8,5 @@ site/
 node_modules/
 film.out.js
 frames/
+lab-data/
+*.pkl

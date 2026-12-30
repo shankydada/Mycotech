@@ -1,4 +1,4 @@
-"""Train the controller with PPO.   python -m mycobrain.train SEED STEPS OUT"""
+"""Train the controller with PPO.   python -m mycobrain.train SEED STEPS OUT [RESUME] [real]"""
 import json
 import sys
 import time
@@ -9,6 +9,7 @@ from stable_baselines3.common.callbacks import BaseCallback
 
 from .baselines import tuned
 from .env import Core, GrowVec
+from .weather import TRAIN
 
 
 def imitate(model, seed, n=512, rounds=3, steps=288):
@@ -60,10 +61,10 @@ class Log(BaseCallback):
                 self.path.write_text(json.dumps(self.rows))
 
 
-def main(seed, steps, out, resume=None):
+def main(seed, steps, out, resume=None, years=None):
     from pathlib import Path
     torch.set_num_threads(1)
-    env = GrowVec(256, seed)
+    env = GrowVec(256, seed, years)
     model = PPO("MlpPolicy", env, seed=seed, device="cpu", n_steps=64, batch_size=2048, n_epochs=6,
                 gamma=.985, gae_lambda=.95, ent_coef=0.0, target_kl=.03, clip_range=.2,
                 learning_rate=lambda f: 1e-4+6e-4*f, stats_window_size=512,
@@ -83,4 +84,5 @@ def main(seed, steps, out, resume=None):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]), int(float(sys.argv[2])), *sys.argv[3:5])
+    args = [a for a in sys.argv[1:] if a != "real"]
+    main(int(args[0]), int(float(args[1])), *args[2:4], years=TRAIN if "real" in sys.argv else None)

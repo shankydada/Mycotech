@@ -25,11 +25,13 @@ from .shield import SensorCheck, shield
 class Controller:
     """Everything for one room: network, live learner, fault alarm, shield."""
 
-    def __init__(self, stage):
+    def __init__(self, stage, real=False):
+        """real: the networks trained on measured Patna weather. The live lab uses these."""
         self.stage = stage
         self.band = np.array(stage[2:7], float)[:, None]
-        self.brain, self.learner = Brain(), Learner(1, load("room_model"))
-        self.net, self.check = load("faults")["layers"], SensorCheck()
+        self.brain, self.learner = Brain(load("controller_real" if real else "controller")["layers"]), Learner(1, load("room_model"))
+        fault = load("faults_real" if real else "faults")
+        self.net, self.level, self.check = fault["layers"], fault.get("level", .9), SensorCheck()
         self.mem, self.buf, self.rows, self.count = None, np.zeros((9, 1, WINDOW)), [], 0
         self.alarm = 0                    # stays up between checks, every 15 minutes
         self.prob = [1., 0., 0., 0.]      # healthy, fan, mist, cooler
@@ -66,7 +68,7 @@ class Controller:
         if self.count % 3 == 0 and self.count >= WINDOW:
             self.rows = (self.rows+[summary(self.buf).T])[-4:]
             if len(self.rows) == 4:
-                self.alarm = int(alarms(np.stack(self.rows), self.net)[-1, 0])
+                self.alarm = int(alarms(np.stack(self.rows), self.net, self.level)[-1, 0])
             z = forward(self.net, self.rows[-1])[0]
             p = np.exp(z-z.max())
             self.prob = (p/p.sum()).round(4).tolist()

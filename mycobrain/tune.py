@@ -6,13 +6,17 @@ import numpy as np
 
 from .baselines import CLASSES, TUNED
 from .env import Core
+from .weather import TRAIN
 
 SEED = 11
+YEARS = TRAIN if "real" in sys.argv else None       # python -m mycobrain.tune real
+if YEARS:
+    TUNED = TUNED.with_name("baselines_real.json")
 
 
 def trial(job):
     name, k = job
-    core = Core(384, SEED)
+    core = Core(384, SEED, YEARS)
     ctl, total = CLASSES[name](core.n, k), 0
     # Same reward, same rooms, one simulated day each.
     for _ in range(288):
@@ -40,4 +44,4 @@ def main(n=240):
 
 
 if __name__ == "__main__":
-    main(*map(int, sys.argv[1:]))
+    main(*(int(a) for a in sys.argv[1:] if a.isdigit()))

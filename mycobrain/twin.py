@@ -145,6 +145,9 @@ class Twin:
         y = self.true()+self.bias+noise
         return np.clip(y, [[0], [5], [350]], [[45], [99], [5000]])
 
+    def outside(self):
+        return outdoor(self.month, self.hour(), self.dt, self.drh)
+
     def step(self, act):
         """Hold a control decision for five minutes. Returns kWh and litres."""
         n = self.n
@@ -158,7 +161,7 @@ class Twin:
         self.hot = (t < b[0]+.4) | (getattr(self, 'hot', False) & (t < b[0]+.25*(b[1]-b[0])))
         warm = self.heater*self.hot
         for _ in range(CONTROL):
-            out = outdoor(self.month, self.hour(), self.dt, self.drh)
+            out = self.outside()
             self.st, power, water = physics(self.st, self.p, act, out, self.gas, self.light(), warm)
             kwh += power*DT/3.6e6
             litres += water

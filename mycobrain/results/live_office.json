@@ -1,0 +1,61 @@
+{
+ "recording": "office",
+ "from": "2015-02-02 14:15:00",
+ "to": "2015-02-18 09:15:00",
+ "targets": {
+  "temperature": {
+   "checked": 4078,
+   "changes_noticed": 1,
+   "error": {
+    "no change": 0.129,
+    "linear": 0.106,
+    "forest": 0.119,
+    "used": 0.109
+   },
+   "better_than_no_change_pct": 15.4,
+   "range_was_right_pct": 90.1,
+   "gain_by_quarter_pct": [
+    16.5,
+    13.3,
+    19.6,
+    11.0
+   ]
+  },
+  "humidity": {
+   "checked": 4078,
+   "changes_noticed": 1,
+   "error": {
+    "no change": 0.352,
+    "linear": 0.281,
+    "forest": 0.307,
+    "used": 0.278
+   },
+   "better_than_no_change_pct": 20.9,
+   "range_was_right_pct": 90.1,
+   "gain_by_quarter_pct": [
+    19.3,
+    28.1,
+    10.5,
+    28.0
+   ]
+  },
+  "co2": {
+   "checked": 4078,
+   "changes_noticed": 11,
+   "error": {
+    "no change": 32.104,
+    "linear": 30.739,
+    "forest": 27.982,
+    "used": 26.99
+   },
+   "better_than_no_change_pct": 15.9,
+   "range_was_right_pct": 90.0,
+   "gain_by_quarter_pct": [
+    26.4,
+    35.9,
+    -1.1,
+    -2.9
+   ]
+  }
+ }
+}
