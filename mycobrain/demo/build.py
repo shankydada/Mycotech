@@ -66,6 +66,11 @@ def main():
         assert k in lab, k
         lab = lab.replace(k, v)
     (out/"lab.html").write_text(lab)
+    dash = (HERE/"dashboard.html").read_text()
+    for k, v in {"@@ENGINE@@": (HERE/"engine.js").read_text(), "@@LAB@@": (HERE/"lab.js").read_text(), "@@DATA@@": small}.items():
+        assert k in dash, k
+        dash = dash.replace(k, v)
+    (out/"dashboard.html").write_text(dash)
     (out/"room.js").write_bytes((HERE/"room.js").read_bytes())
     print("built", out/"index.html", len(page)//1024, "KB")
 

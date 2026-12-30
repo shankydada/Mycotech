@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MycoTech grower dashboard</title>
+<meta name="claude:search" content="Grower dashboard for three simulated mushroom rooms, each run live by the trained MycoTech AI. Shows temperature, humidity and CO2 against the crop target, machine use, a 30 minute forecast, alarms with advice, crop day, electricity, an event list and a CSV download. English and Hindi. Buttons let you break a fan, sensor or cooler and watch the AI react.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#eef3ee;--card:#fff;--ink:#14241c;--mute:#55675d;--line:#d9e2db;--deep:#14302a;--ok:#0f7a55;--okb:#dcf1e6;--warn:#8f5200;--warnb:#fdebd0;--bad:#b3311b;--badb:#fde2dc;--ai:#168a62}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,"Noto Sans Devanagari",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:-.01em}h2{font-size:21px;letter-spacing:-.01em}h3{font-size:16px}small,.m{color:var(--mute)}small{font-size:14px}
+header{background:var(--deep);color:#f3f7f3;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px max(16px,calc((100vw - 1360px)/2))}header h1{margin-right:auto}header a{color:#cfe0d6;padding:10px 4px}
+button{font:inherit;font-weight:500;min-height:44px;padding:0 14px;border-radius:9px;border:1px solid #b9c8be;background:#fff;color:var(--ink);cursor:pointer}button:hover{background:#eef5f0}header button{background:#20443b;border-color:#3b6558;color:#fff}header button:hover{background:#2a564b}button[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}:focus-visible{outline:3px solid #d9822b;outline-offset:2px}
+main{max-width:1392px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:16px}
+.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.room{display:block;text-align:left;padding:16px 18px;border-radius:14px;background:var(--card);border:2px solid transparent;min-height:0;width:100%;font-weight:400}.room[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--deep)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.top b{font-size:18px;display:block}.tag{font-size:14px;font-weight:600;border-radius:7px;padding:3px 9px;white-space:nowrap;background:var(--okb);color:var(--ok)}.tag.w{background:var(--warnb);color:var(--warn)}.tag.b{background:var(--badb);color:var(--bad)}
+.three{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:10px;margin-top:12px}.three b{display:block;font-size:23px;line-height:1.2;letter-spacing:-.02em}.three .b b{color:var(--bad)}.three small{font-size:13px}
+.say{border-radius:14px;padding:18px 20px;background:var(--okb);display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}.say h2{margin-bottom:3px}.say.w{background:var(--warnb)}.say.b{background:var(--badb)}.say p{max-width:80ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px;align-items:start}.card{background:var(--card);border-radius:14px;padding:18px 20px}.col{display:grid;gap:16px}
+.ch{margin-top:14px}.ch div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}svg{display:block;width:100%;height:132px;overflow:visible;touch-action:pan-y}svg text{font:13px Inter,sans-serif;fill:var(--mute)}.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px}.key i{display:inline-block;width:20px;height:10px;border-radius:2px;margin-right:7px}
+.mach{padding:11px 0;border-top:1px solid var(--line)}.mach:first-of-type{border:0}.mach div{display:flex;justify-content:space-between;gap:8px}.mach i{display:block;height:9px;margin:6px 0;border-radius:3px;background:linear-gradient(var(--ai) 0 0) 0/calc(var(--v)*1%) no-repeat #e3ebe5}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:12px}.kp b{display:block;font-size:26px;letter-spacing:-.02em;line-height:1.2}
+.days{display:flex;gap:4px;margin:12px 0 8px}.days i{flex:1;height:12px;border-radius:3px;background:#e3ebe5}.days i.d{background:var(--ai)}
+.row{display:flex;flex-wrap:wrap;gap:8px}.try{display:flex;gap:12px 20px;justify-content:space-between;align-items:center;flex-wrap:wrap}.try small{display:block;max-width:44ch}#log{max-height:260px;overflow:auto;margin-top:8px}#log div{display:grid;grid-template-columns:7.2em 5em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+@media(max-width:1000px){.grid,.rooms{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){#log div{grid-template-columns:6.4em minmax(0,1fr)}#log span:last-child{grid-column:1/-1}}
+</style></head><body>
+<header><h1>MycoTech</h1><a href="index.html" data-t="site"></a><a href="lab.html" data-t="lab"></a><button id="play"></button><button id="speed"></button><button id="lang">हिन्दी</button></header>
+<main>
+<p class="m" data-t="sim"></p>
+<div class="rooms" id="rooms"></div>
+<div class="try"><div><b data-t="try"></b><small data-t="tryT"></small></div><div class="row" id="brk"></div></div>
+<div class="say" id="say" role="status"></div>
+<div class="grid">
+ <div class="col"><div class="card"><h2 id="air"></h2><div class="key"><span><i style="background:#cfeadb"></i><span data-t="band"></span></span><span><i style="background:#14302a;height:3px;vertical-align:middle"></i><span data-t="reading"></span></span><span><i style="background:#f3c892"></i><span data-t="ahead"></span></span></div><div id="charts"></div></div>
+  <div class="card"><div class="top"><h2 data-t="events"></h2><button id="csv" data-t="csv"></button></div><div id="log" tabindex="0"></div></div></div>
+ <div class="col"><div class="card"><h2 data-t="machines"></h2><div id="mach"></div></div>
+  <div class="card"><h2 data-t="crop"></h2><div id="crop"></div></div>
+  <div class="card"><h2 data-t="day24"></h2><div class="kp" id="kp"></div></div></div>
+</div></main>
+<script>@@ENGINE@@</script><script>@@LAB@@</script><script>const D=@@DATA@@;</script>
+<script>
+{
+const $=i=>document.getElementById(i),clip=Myco.clip,n0=v=>Math.round(v).toLocaleString("en-IN"),pc=v=>Math.round(100*v)+"%",hm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const T={
+en:{site:"Website",lab:"Simulation lab",sim:"Three simulated rooms in May, each run live by the trained AI. No real room is connected yet.",pause:"Pause",go:"Play",sp:["20 minutes a second","1 hour a second","5 minutes a second"],
+ band:"Target for the crop",reading:"Air in the room",ahead:"AI forecast, next 30 minutes",events:"Events",csv:"Download last 24 hours (CSV)",machines:"Machines now",crop:"Crop",day24:"Last 24 hours",try:"Try a problem",tryT:"Break something in this room and see what the dashboard tells the grower.",
+ r:["Room 1","Room 2","Room 3"],c:{oyster:"Oyster",milky:"Milky"},s:{Fruiting:"fruiting","Spawn run":"spawn run"},q:["Temperature","Humidity","CO₂"],m:["Fans","Mist","Cooler"],ok:"All good",w:"Check soon",b:"Act now",air:r=>`Air in ${r}`,to:(a,b)=>`target ${a} to ${b}`,under:b=>`target under ${b}`,day:"Day",
+ good:"The room is looking after itself",goodT:"Temperature, humidity and CO₂ are inside the crop’s target. Nothing to do.",
+ near:"The AI is correcting the air",nearT:x=>`${x} is outside the target. The machines are already working on it.`,
+ al:["","The fans have stopped moving air","The mist line is not working","The cooler is not cooling"],alT:["","Check the fan’s power and belt. Keep the door open until it is fixed, because CO₂ is rising.","Check the pump, filter and nozzles. Spray clean water by hand until it is fixed.","Check the cooler’s power and settings. Keep the room shaded and closed until it is fixed."],sure:p=>`The AI worked this out from the air alone. It is ${p} sure.`,
+ rule:"A sensor has failed. Safe settings are running",ruleT:"The AI is locked out because it has no reading it can trust. Check the cable of the sensor named in the events.",sens:"One sensor needs attention",sensT:"The second sensor has taken over. Check the first one on your next visit.",tank:"The water tank is empty",tankT:"The mist pump is switched off to protect it. Refill the tank.",
+ fix:"I have fixed it",hold:["to hold CO₂ at","to hold humidity at","to hold temperature at"],off:"not needed now",dead:"not responding",dayOf:(a,b)=>`Day ${a} of ${b} in this stage`,next:{Fruiting:"First picking expected","Spawn run":"First pins expected"},inD:d=>d<1?"now":d===1?"tomorrow":`in ${d} days`,
+ kp:["of the time all three were right","units of electricity","safety rules broken","chance that every machine is healthy"],brk:{fan:"Stop the fans",mist:"Block the mist",cool:"Stop the cooler",tank:"Empty the tank",co2:"Unplug CO₂ sensor",heat:"Heatwave"},who:{ai:"AI",rule:"Rule",you:"You",room:"Room"},started:"Problem started",fixed:"Fixed",noev:"No events yet"},
+hi:{site:"वेबसाइट",lab:"सिमुलेशन लैब",sim:"मई के तीन सिमुलेटेड कमरे, हर एक को प्रशिक्षित AI चला रहा है। अभी कोई असली कमरा जुड़ा नहीं है।",pause:"रोकें",go:"चलाएँ",sp:["20 मिनट प्रति सेकंड","1 घंटा प्रति सेकंड","5 मिनट प्रति सेकंड"],
+ band:"फसल का लक्ष्य",reading:"कमरे की हवा",ahead:"AI का अनुमान, अगले 30 मिनट",events:"घटनाएँ",csv:"पिछले 24 घंटे डाउनलोड करें (CSV)",machines:"मशीनें अभी",crop:"फसल",day24:"पिछले 24 घंटे",try:"समस्या आज़माएँ",tryT:"इस कमरे में कुछ खराब करें और देखें कि डैशबोर्ड किसान को क्या बताता है।",
+ r:["कमरा 1","कमरा 2","कमरा 3"],c:{oyster:"ऑयस्टर",milky:"मिल्की"},s:{Fruiting:"फलन","Spawn run":"स्पॉन रन"},q:["तापमान","नमी","CO₂"],m:["पंखे","फुहार","कूलर"],ok:"सब ठीक",w:"जल्द देखें",b:"अभी देखें",air:r=>`${r} की हवा`,to:(a,b)=>`लक्ष्य ${a} से ${b}`,under:b=>`लक्ष्य ${b} से कम`,day:"दिन",
+ good:"कमरा अपना ध्यान खुद रख रहा है",goodT:"तापमान, नमी और CO₂ फसल के लक्ष्य के अंदर हैं। कुछ करने की ज़रूरत नहीं।",
+ near:"AI हवा को ठीक कर रहा है",nearT:x=>`${x} लक्ष्य से बाहर है। मशीनें इस पर काम कर रही हैं।`,
+ al:["","पंखे हवा नहीं चला रहे","फुहार की लाइन काम नहीं कर रही","कूलर ठंडा नहीं कर रहा"],alT:["","पंखे की बिजली और बेल्ट जाँचें। ठीक होने तक दरवाज़ा खुला रखें, क्योंकि CO₂ बढ़ रही है।","पंप, फ़िल्टर और नोज़ल जाँचें। ठीक होने तक साफ़ पानी हाथ से छिड़कें।","कूलर की बिजली और सेटिंग जाँचें। ठीक होने तक कमरा छाया में और बंद रखें।"],sure:p=>`AI ने यह सिर्फ़ हवा की रीडिंग से पहचाना। उसे ${p} भरोसा है।`,
+ rule:"सेंसर खराब है। सुरक्षित सेटिंग चल रही है",ruleT:"भरोसेमंद रीडिंग नहीं है, इसलिए AI को रोक दिया गया है। घटनाओं में बताए गए सेंसर का तार जाँचें।",sens:"एक सेंसर पर ध्यान दें",sensT:"दूसरे सेंसर ने काम सँभाल लिया है। अगली बार पहला सेंसर जाँचें।",tank:"पानी की टंकी खाली है",tankT:"पंप को बचाने के लिए फुहार बंद है। टंकी भरें।",
+ fix:"मैंने ठीक कर दिया",hold:["CO₂ रखने के लिए","नमी रखने के लिए","तापमान रखने के लिए"],off:"अभी ज़रूरत नहीं",dead:"काम नहीं कर रहा",dayOf:(a,b)=>`इस चरण का दिन ${a}, कुल ${b}`,next:{Fruiting:"पहली तुड़ाई","Spawn run":"पहले पिन"},inD:d=>d<1?"अभी":d===1?"कल":`${d} दिन में`,
+ kp:["समय तीनों चीज़ें सही रहीं","यूनिट बिजली","सुरक्षा नियम टूटे","संभावना कि सब मशीनें ठीक हैं"],brk:{fan:"पंखे बंद करें",mist:"फुहार रोकें",cool:"कूलर बंद करें",tank:"टंकी खाली करें",co2:"CO₂ सेंसर निकालें",heat:"लू चलाएँ"},who:{ai:"AI",rule:"नियम",you:"आप",room:"कमरा"},started:"समस्या शुरू",fixed:"ठीक किया",noev:"अभी कोई घटना नहीं"}};
+// Event text comes from the controller in English. Hindi is a direct lookup of the same phrases.
+const HI=[["Climate probe A","तापमान-नमी सेंसर A"],["Climate probe B","तापमान-नमी सेंसर B"],["CO₂ sensor","CO₂ सेंसर"],["Light sensor","रोशनी सेंसर"],["working again","फिर चालू"],["no answer","जवाब नहीं"],["probes disagree","दोनों सेंसर अलग बता रहे हैं"],["Equipment looks healthy again","मशीनें फिर ठीक लग रही हैं"],["Fan not moving air","पंखा हवा नहीं चला रहा"],["Mist not arriving","फुहार नहीं पहुँच रही"],["Cooler not cooling","कूलर ठंडा नहीं कर रहा"],["sure","भरोसा"],["Readings are good again. AI back in charge","रीडिंग फिर ठीक हैं। AI फिर चला रहा है"],["No trustworthy reading. Safe settings take over","भरोसेमंद रीडिंग नहीं। सुरक्षित सेटिंग चालू"]];
+const SPEC=[["oyster",2,7,3],["milky",2,21,6],["oyster",0,33,9]],H=288,SP=[4,12,1];const MONTH=4;let lang="en",L=T.en,sel=0,playing=true,sp=0,carry=0,hover=null;
+const say=(s)=>lang==="en"?s:HI.reduce((a,[e,h])=>a.replace(e,h),s);
+const R=SPEC.map(([crop,st,seed,day])=>{const r=new Lab.Room(D,D.recipes[crop][st].map((v,i)=>i===6&&crop==="oyster"&&st?800:v),MONTH,D.params_range.map(([n])=>n),Lab.prng(seed));Object.assign(r,{crop,stage:D.recipes[crop][st][0],days:D.recipes[crop][st][1],hist:[],viol:0});r.day0=day-1;for(let i=0;i<480;i++)r.step();r.events=[];for(let i=0;i<H;i++)tick(r);r.m0=r.min;return r});
+function tick(r){const q=r.step(),b=r.b,y=q.y;if(y&&((y[2]>Math.max(2500,b[4]+500)&&q.act[0]<.6-1e-9)||(y[1]>=Math.min(97,b[3]+3)&&q.act[1]>0)||(y[0]<b[0]-.5&&q.act[2]>0)||(r.broken.tank&&q.act[1]>0)))r.viol++;r.hist.push(q);if(r.hist.length>H)r.hist.shift()}
+const dayOf=r=>Math.min(r.days,1+r.day0+Math.floor(r.min/1440)-Math.floor(r.m0/1440)),UN=[" °C","%"," ppm"],fx=(v,i)=>i?n0(v):v.toFixed(1),inb=(r,v)=>[v[0]>=r.b[0]&&v[0]<=r.b[1],v[1]>=r.b[2]&&v[1]<=r.b[3],v[2]<=r.b[4]];
+// What the grower should know, most urgent first
+function status(r){const q=r.now,ok=inb(r,q.t);
+  if(q.mode==="RULE")return["b",L.rule,L.ruleT];if(r.alarm)return["b",L.al[r.alarm],L.alT[r.alarm]+" "+L.sure(Math.min(99,Math.round(100*r.det.p[r.alarm]))+"%")];if(r.broken.tank)return["b",L.tank,L.tankT];
+  if(["A","B","co2"].some(k=>r.state[k]!=="ok"))return["w",L.sens,L.sensT];
+  const out=[0,1,2].filter(i=>!ok[i]);if(out.length)return["w",L.near,L.nearT(out.map(i=>L.q[i]).join(", "))];return["",L.good,L.goodT]}
+function labels(){L=T[lang];document.documentElement.lang=lang;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=L[e.dataset.t]);$("lang").textContent=lang==="en"?"हिन्दी":"English";$("play").textContent=playing?L.pause:L.go;$("speed").textContent=L.sp[sp]}
+const put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
+function paint(){const r=R[sel],q=r.now;
+  put("rooms",R.map((r,i)=>{const[s]=status(r),v=r.now.t,ok=inb(r,v);return`<button class="room" data-i="${i}" aria-pressed="${i===sel}"><span class="top"><span><b>${L.r[i]}</b><small>${L.c[r.crop]}, ${L.s[r.stage]}</small></span><span class="tag ${s}">${s==="b"?L.b:s==="w"?L.w:L.ok}</span></span><span class="three">${[0,1,2].map(k=>`<span class="${ok[k]?"":"b"}"><small>${L.q[k]}</small><b>${fx(v[k],k)}${k===2?"<small> ppm</small>":UN[k]}</b></span>`).join("")}</span></button>`}).join(""));
+  const[s,h,t]=status(r),broke=Object.values(r.broken).some(Boolean)||Object.values(r.bus.fault).some(f=>f!=="ok");$("say").className="say "+s;put("say",`<div><h2>${h}</h2><p>${t}</p></div>${broke&&s==="b"?`<button id="fix">${L.fix}</button>`:""}`);
+  $("air").textContent=`${L.air(L.r[sel])}, ${L.day} ${dayOf(r)}, ${hm(q.min)}`;charts(r);
+  put("mach",L.m.map((n,i)=>{const k=[2,1,0][i],a=q.real[i];return`<div class="mach"><div><b>${n}</b><b>${pc(a)}</b></div><i style="--v:${100*a}"></i><small>${a<.005&&q.act[i]>=.005?L.dead:a<.005?L.off:lang==="en"?`${L.hold[i]} ${fx(q.t[k],k)}${UN[k]}`:`${fx(q.t[k],k)}${UN[k]} ${L.hold[i]}`}</small></div>`}).join(""));
+  const d=dayOf(r);put("crop",`<p style="margin-top:6px"><b>${L.c[r.crop]}, ${L.s[r.stage]}</b></p><div class="days">${Array.from({length:r.days},(_,i)=>`<i class="${i<d?"d":""}"></i>`).join("")}</div><p>${L.dayOf(d,r.days)}</p><p class="m">${L.next[r.stage]} ${L.inD(r.days-d)}</p>`);
+  put("kp",[pc(r.hist.filter(x=>x.in).length/r.hist.length),r.hist.reduce((a,x)=>a+x.kwh,0).toFixed(1),r.viol,pc(r.det.p[0])].map((v,i)=>`<div><b>${v}</b><small>${L.kp[i]}</small></div>`).join(""));
+  put("brk",Object.keys(L.brk).map(k=>`<button data-k="${k}" aria-pressed="${k==="co2"?r.bus.fault.co2!=="ok":!!r.broken[k]}">${L.brk[k]}</button>`).join(""));
+  put("log",[...r.events].reverse().slice(0,40).map(e=>`<div><span class="m">${L.day} ${Math.min(r.days,1+r.day0+Math.floor(e.min/1440)-Math.floor(r.m0/1440))}, ${hm(e.min)}</span><b>${L.who[e.who]}</b><span>${e.k?`${e.on?L.started:L.fixed}: ${L.brk[e.k]}`:say(e.text)}</span></div>`).join("")||`<p class="m">${L.noev}</p>`)}
+const nice=(lo,hi)=>{const s=[1,2,5,10,20,50,100,200,500,1000,2000].find(k=>(hi-lo)/k<=4)||5000,o=[];for(let v=Math.ceil(lo/s)*s;v<=hi;v+=s)o.push(v);return o};
+function charts(r){const q=r.now;if(!$("s0"))$("charts").innerHTML=[0,1,2].map(i=>`<div class="ch"><div><h3 id="h${i}"></h3><span id="v${i}"></span></div><svg id="s${i}"></svg></div>`).join("");
+  for(const i of[0,1,2]){const W=$("s"+i).clientWidth||600,Hh=132,l=48,rr=6,N=H+6,v=r.hist.map(x=>x.t[i]),b=i===2?[350,r.b[4]]:r.b.slice(2*i,2*i+2),wd=q.width?.[i]??0,f=q.path?q.path.map((p,k)=>[p[i],wd*Math.sqrt((k+1)/6)]):[];
+  let lo=Math.min(...v,i===2?400:b[0]),hi=Math.max(...v,b[1]);const pd=(hi-lo)*.1;lo-=pd;hi+=pd;if(i===1)hi=Math.min(100,hi);
+  const X=k=>l+(W-l-rr)*k/(N-1),Y=z=>6+(Hh-28)*(1-(clip(z,lo,hi)-lo)/(hi-lo));let o=`<rect x="${l}" y="${Y(b[1])}" width="${W-l-rr}" height="${Math.max(1,Y(b[0])-Y(b[1]))}" fill="#cfeadb"/>`;for(const t of nice(lo,hi))o+=`<path d="M${l} ${Y(t)}H${W-rr}" stroke="#14302a1f"/><text x="${l-8}" y="${Y(t)+4}" text-anchor="end">${n0(t)}</text>`;
+  if(f.length)o+=`<polygon points="${X(H-1)},${Y(v.at(-1))} ${f.map(([m,w],k)=>`${X(H+k)},${Y(m+w)}`).join(" ")} ${f.map(([m,w],k)=>`${X(H+k)},${Y(m-w)}`).reverse().join(" ")}" fill="#d9822b" opacity=".5"/>`;
+  o+=`<polyline fill="none" stroke="#14302a" stroke-width="2" stroke-linejoin="round" points="${v.map((z,k)=>X(k).toFixed(1)+","+Y(z).toFixed(1)).join(" ")}"/>`;
+  for(let k=0;k<H;k++)if(r.hist[k].min%360===0)o+=`<text x="${X(k)}" y="${Hh-4}" text-anchor="middle">${hm(r.hist[k].min)}</text>`;
+  const k=hover===null?H-1:clip(Math.round((hover*W-l)/(W-l-rr)*(N-1)),0,H-1);if(hover!==null)o+=`<path d="M${X(k)} 6V${Hh-22}" stroke="#14302a" stroke-dasharray="3 3"/>`;o+=`<circle cx="${X(k)}" cy="${Y(v[k])}" r="4.5" fill="#14302a" stroke="#fff" stroke-width="2"/>`;
+  $("s"+i).innerHTML=o;$("h"+i).textContent=`${L.q[i]}, ${i===2?L.under(n0(b[1])+" ppm"):L.to(b[0],b[1]+UN[i])}`;$("v"+i).innerHTML=`${hover===null?"":hm(r.hist[k].min)+"&nbsp; "}<b>${fx(v[k],i)}${UN[i]}</b>`}}
+$("charts").onpointermove=e=>{const s=$("s0").getBoundingClientRect();hover=clip((e.clientX-s.left)/s.width,0,1);charts(R[sel])};$("charts").onpointerleave=()=>{hover=null;charts(R[sel])};
+$("rooms").onclick=e=>{const b=e.target.closest("[data-i]");if(b){sel=+b.dataset.i;paint()}};
+const set=(r,k,on)=>{if(k==="co2")r.bus.fault.co2=on?"unplugged":"ok";else r.broken[k]=on;r.events.push({min:r.min,who:"you",k,on})};
+$("brk").onclick=e=>{const k=e.target.dataset.k,r=R[sel];if(!k)return;set(r,k,!(k==="co2"?r.bus.fault.co2!=="ok":r.broken[k]));paint()};
+$("say").onclick=e=>{if(e.target.id!=="fix")return;const r=R[sel];for(const k in r.broken)if(r.broken[k])set(r,k,false);if(r.bus.fault.co2!=="ok")set(r,"co2",false);paint()};
+$("play").onclick=()=>{playing=!playing;labels()};$("speed").onclick=()=>{sp=(sp+1)%3;labels()};$("lang").onclick=()=>{lang=lang==="en"?"hi":"en";labels();paint()};
+$("csv").onclick=()=>{const r=R[sel],a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["minute,temperature_c,humidity_pct,co2_ppm,fans,mist,cooler,in_target,kwh\n"+r.hist.map(x=>[x.min,...x.t.map((v,i)=>v.toFixed(i?0:2)),...x.real.map(v=>v.toFixed(3)),+x.in,x.kwh.toFixed(4)].join()).join("\n")],{type:"text/csv"}));a.download=`mycotech-simulated-room-${sel+1}.csv`;a.click()};
+labels();paint();new ResizeObserver(()=>charts(R[sel])).observe($("charts"));
+let was=performance.now();function loop(t){const dt=Math.max(0,Math.min(.2,(t-was)/1000));was=t;if(playing){carry+=dt*SP[sp];let n=0;while(carry>=1){carry--;R.forEach(tick);n++}if(n)paint()}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+}
+</script></body></html>

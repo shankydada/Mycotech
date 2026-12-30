@@ -131,7 +131,7 @@ const Lab = (() => {
       // The room answers
       const real = act.map((v, i) => this.broken[["fan", "mist", "cool"][i]] || (i === 1 && !water) ? 0 : v), p = [...this.p]; if (this.broken.door) p[2] += 5;
       for (let k = 0; k < 5; k++) { const hh = (this.min+k)/60%24, o = M.outdoor(this.month, hh, this.dt+(this.broken.heat ? 7 : 0), this.drh);
-        this.st = M.physics(this.st, p, real, o, this.gas, +(hh >= 7 && hh < 7+this.hours && !this.broken.lamp)).st; r.out = o; }
+        const z = M.physics(this.st, p, real, o, this.gas, +(hh >= 7 && hh < 7+this.hours && !this.broken.lamp)); this.st = z.st; r.kwh = (r.kwh || 0)+z.power/60000; r.out = o; }
       r.t = truth(this.st); r.act = act; r.real = real; r.mode = this.mode;
       r.in = r.t[0] >= b[0] && r.t[0] <= b[1] && r.t[1] >= b[2] && r.t[1] <= b[3] && r.t[2] <= b[4];
       this.ok += r.in; this.k++; this.min += 5; this.now = r; return r;

@@ -30,7 +30,7 @@ footer{padding:18px max(16px,2vw);color:var(--mute);background:#16241d}
 .li.sk{grid-template-columns:minmax(0,1fr) 5em}@media(max-width:1180px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.top .view{grid-column:1/-1;grid-row:1}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.st:nth-child(3)::after{display:none}}
 @media(max-width:760px){.top,.duo,.charts,.last,.two{grid-template-columns:minmax(0,1fr)}.top .view{min-height:600px}.flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.st::after{display:none}.st{min-height:0}.li{grid-template-columns:minmax(0,1fr) 5em}.li:not(.sk) span{grid-column:1/-1;grid-row:2}.lab{display:none}}
 </style></head><body>
-<header><h1>MycoTech simulation lab</h1><a href="index.html">Main site</a>
+<header><h1>MycoTech simulation lab</h1><a href="index.html">Main site</a><a href="dashboard.html">Dashboard</a>
 <select id="crop" aria-label="Crop"></select><select id="stg" aria-label="Stage"></select><select id="month" aria-label="Month"></select>
 <button id="play">Pause</button><button id="speed">1 hour a second</button><button id="fresh">New random room</button><button id="demo" class="go">Run guided demo</button></header>
 <div id="say" role="status"></div>
@@ -349,7 +349,7 @@ const Lab = (() => {
       // The room answers
       const real = act.map((v, i) => this.broken[["fan", "mist", "cool"][i]] || (i === 1 && !water) ? 0 : v), p = [...this.p]; if (this.broken.door) p[2] += 5;
       for (let k = 0; k < 5; k++) { const hh = (this.min+k)/60%24, o = M.outdoor(this.month, hh, this.dt+(this.broken.heat ? 7 : 0), this.drh);
-        this.st = M.physics(this.st, p, real, o, this.gas, +(hh >= 7 && hh < 7+this.hours && !this.broken.lamp)).st; r.out = o; }
+        const z = M.physics(this.st, p, real, o, this.gas, +(hh >= 7 && hh < 7+this.hours && !this.broken.lamp)); this.st = z.st; r.kwh = (r.kwh || 0)+z.power/60000; r.out = o; }
       r.t = truth(this.st); r.act = act; r.real = real; r.mode = this.mode;
       r.in = r.t[0] >= b[0] && r.t[0] <= b[1] && r.t[1] >= b[2] && r.t[1] <= b[3] && r.t[2] <= b[4];
       this.ok += r.in; this.k++; this.min += 5; this.now = r; return r;

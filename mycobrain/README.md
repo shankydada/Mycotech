@@ -36,7 +36,7 @@ All results are in `results/` as JSON.
 
 ## Simulation lab
 
-`website/lab.html` shows the whole loop live: virtual sensors, a simulated room, and the real controller. Amber parts are deterministic, mint parts are learned.
+`website/dashboard.html` is the grower's view of the same controller, for three simulated rooms. `website/lab.html` shows the whole loop live: virtual sensors, a simulated room, and the real controller. Amber parts are deterministic, mint parts are learned.
 
 | Deterministic: fixed rules | Probabilistic: learned estimates |
 |---|---|
