@@ -1,0 +1,22 @@
+{
+ "rooms": 96,
+ "healthy_room_days": 360.0,
+ "false_alarms": 9,
+ "machines": {
+  "fan": {
+   "broken_while_needed": 17,
+   "named": 17,
+   "median_hours": 1.2
+  },
+  "mist": {
+   "broken_while_needed": 21,
+   "named": 21,
+   "median_hours": 8.7
+  },
+  "cooler": {
+   "broken_while_needed": 22,
+   "named": 21,
+   "median_hours": 3.2
+  }
+ }
+}

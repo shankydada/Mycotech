@@ -7,7 +7,6 @@ import sys
 from multiprocessing import Pool
 import numpy as np
 
-from .env import Core
 from .features import Memory
 from .net import Brain, HERE, forward, load
 from .weather import EXAM, TRAIN
@@ -42,6 +41,7 @@ def summary(buf):
 
 def collect(job):
     """Rooms run three days; each may lose one device at a random time."""
+    from .env import Core                     # needs the training packages; running the AI does not
     seed, n, days, years, weights = job
     core, brain = Core(n, seed, years), Brain(load(weights)["layers"])
     tw, r = core.t, np.random.default_rng(seed+1)

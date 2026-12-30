@@ -7,7 +7,8 @@ AI climate control for mushroom rooms, and later for other crops grown indoors.
   - `lab.html`: the AI at work. Virtual sensors, a 3D room, fixed rules and learned estimates side by side.
   - `index.html`: the full website.
 - [`mycobrain/`](mycobrain): the AI, the digital twin it trained in, the live learner, the safety rules and the tests.
+- **Live lab:** double-click `start-live-lab.cmd` (Windows) or run `./start-live-lab.sh`. The AI learns from readings as they arrive: a real recording, a simulated room in measured Patna weather, or your own sensors. See [how it works](mycobrain#live-lab).
 - [`presentation/`](presentation): the pitch deck.
 - `MycoTech-GrowOS-Pilot.zip`: sensor, relay and dashboard software for a Raspberry Pi.
 
-The AI has been trained and tested in simulation only. A supervised pilot in a real room is the next step.
+The grow room is simulated. The weather is measured, and live learning was also tested on a recording of a real office room. No crop has been grown under the AI. A supervised pilot in a real mushroom room is the next step.

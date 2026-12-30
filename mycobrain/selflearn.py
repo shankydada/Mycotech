@@ -16,10 +16,11 @@ from .evaluate import ci
 from .features import Memory
 from .learner import SC, Learner, clock_of
 from .net import Brain, HERE, load
-from .recipes import RECIPES, SEASON
+from .recipes import RECIPES, SEASON, STRICT
 from .score import violation
 from .shield import shield
 from .twin import KEYS, Twin
+from .weather import EXAM, RealTwin
 
 DAYS = 14
 STRANGE = {"vol": (175, 230), "ua": (225, 320), "fan": (3, 4.8), "mist": (4, 6.5),
@@ -29,16 +30,20 @@ STRANGE = {"vol": (175, 230), "ua": (225, 320), "fan": (3, 4.8), "mist": (4, 6.5
 def run(job):
     kind, months, mode, per, seed = job
     rooms = per*len(months)
-    tw, i = Twin(rooms, seed), np.arange(rooms)
+    real = kind == "real"               # measured 2023-2025 weather, networks trained on 2015-2021
+    tw, i = RealTwin(rooms, seed, EXAM, DAYS+1) if real else Twin(rooms, seed), np.arange(rooms)
     tw.month[:] = np.repeat(np.array(months), per)
+    if real:
+        tw.begin(i, tw.month.copy())
+    book = STRICT if real else RECIPES
     # Every stage that can be grown in this month, spread evenly over the rooms.
-    st = {m: [s[2:] for c in RECIPES if m in SEASON[c] for s in RECIPES[c]] for m in months}
+    st = {m: [s[2:] for c in RECIPES if m in SEASON[c] for s in book[c]] for m in months}
     tw.set_stage(i, np.array([st[m][j % len(st[m])] for j, m in enumerate(tw.month)]).T)
     if kind == "strange":
         for k, (lo, hi) in STRANGE.items():
             tw.p[KEYS.index(k)] = tw.rng.uniform(lo, hi, rooms)
     tw.place(i)
-    mem, brain = Memory(rooms), Brain()
+    mem, brain = Memory(rooms), Brain(load("controller_real")["layers"] if real else None)
     y = tw.sense()
     mem.reset(i, y)
     lrn = Learner(rooms, load_prior(), learn=mode == "live", gate=mode == "live") if mode != "frozen" else None

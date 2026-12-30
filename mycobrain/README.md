@@ -2,7 +2,63 @@
 
 A trained neural network that runs the climate of a grow room, a digital twin to train and test it in, and a live learner that adapts to each room while it runs.
 
-**Status:** trained and tested in simulation only. It has not grown a real crop. No gain in yield, savings or crop loss has been measured.
+**Status:** trained and examined in simulated rooms, now with measured Patna weather. Live learning has also been tested on readings recorded in a real office room. It has not run a mushroom room or grown a crop, and no gain in yield, savings or crop loss has been measured.
+
+## Real data
+
+| Part | Data |
+|---|---|
+| Weather | **Measured.** 93,000 hours from Patna airport. 2015 to 2021 for training and tuning, 2022 for choosing, 2023 to 2025 only for the exam |
+| Live learning | **Measured.** 16 days of temperature, humidity and CO₂ from one real office room |
+| Grow room, crop and machines | **Simulated.** Physics, not recordings |
+
+Share of time with temperature, humidity and CO₂ all in band, on 2023 to 2025 weather. Oyster uses the stricter 800 ppm limit here, so do not compare this table with the older one below.
+
+| Crop | Sensor rules | Tuned PI loops | AI |
+|---|---:|---:|---:|
+| Oyster | 57.6% | 70.2% | **72.8%** |
+| Milky | 69.3% | 81.5% | **87.3%** |
+| Button | 50.5% | 71.0% | **75.5%** |
+
+All rivals were tuned again on the same training years. Retraining on real weather added about 1.6 to 1.9 points over the first network.
+
+- **Live learning, real recording:** forecasts 30 minutes ahead were 15% (temperature), 21% (humidity) and 16% (CO₂) better than assuming no change. The 90% range was right 90% of the time. In the last half of the recording CO₂ was no better than no change.
+- **Live learning, control:** +1.1 points in 288 simulated rooms with 2023 to 2025 weather (95% interval 0.7 to 1.5), using 3% less electricity.
+- **Fault alarm, complete controller:** named 59 of 60 machines that broke while they were needed. 9 false alarms in 360 healthy room-days.
+
+Sources and licences are in [`data/`](data).
+
+## Live lab
+
+Double-click `start-live-lab.cmd` on Windows, or run `./start-live-lab.sh`. It needs Python 3.11 or newer, and the internet the first time. Choose a recording, a simulated room in real weather, or your own sensors, then open `http://localhost:8000`.
+
+Libraries: [River](https://riverml.xyz) for live learning, FastAPI for the page, Paho for MQTT, SQLite for storage. Training uses PyTorch and Stable-Baselines3. It takes about six minutes on four CPU cores, so no GPU is needed.
+
+**Send readings from your own sensors**, every 15 seconds or so:
+
+```sh
+curl -X POST localhost:8000/api/reading -H "Content-Type: application/json" -d '{"temperature":24.1,"humidity":88,"co2":760}'
+```
+
+or over MQTT, with a broker such as Mosquitto on your network:
+
+```sh
+python -m mycobrain.live.server --source mqtt://192.168.1.10/mycotech/room1
+python -m mycobrain.live.sensor_node --broker 192.168.1.10        # on the Raspberry Pi
+```
+
+`sensor_node` has been tested over a real MQTT connection with made-up readings, not yet with sensors attached. The lab stores every reading, saves what it has learned and continues after a restart. It gives advice only and cannot switch a machine.
+
+**Repeat the tests:**
+
+```sh
+python -m mycobrain.tune real 240
+python -m mycobrain.train 1 10e6 runs/r1 real
+python -m mycobrain.choose real runs/r1.zip
+python -m mycobrain.evaluate real
+python -m mycobrain.live.replay_exam office mycobrain/data/office_recording.csv
+python -m mycobrain.live.alarm_exam
+```
 
 ## What it does
 
@@ -15,7 +71,7 @@ Every five minutes:
 5. `shield` applies fixed safety rules. Nothing learned can change them.
 6. A second network compares commands with what the air did, and names a fan, mist line or cooler that has stopped working.
 
-## Results
+## First results, synthetic climate
 
 Share of time that temperature, humidity and CO₂ were all inside the crop's band. Full crop cycles, in rooms and weather never used for training or for choosing the network. Every controller met the same rooms.
 

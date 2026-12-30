@@ -62,8 +62,9 @@ class Controller:
         act, over = shield(plan, y, self.band, water_ok)
         self.learner.commit(y, act, clock)
         self.mem.record(act)
-        used = act if ran is None else ran
-        self.buf = np.concatenate([self.buf[:, :, 1:], signals(y, self.band, used, np.array([hour]))[:, :, None]], 2)
+        if ran is not None:                # what really ran belongs beside the PREVIOUS reading
+            self.buf[3:6, :, -1] = ran
+        self.buf = np.concatenate([self.buf[:, :, 1:], signals(y, self.band, act, np.array([hour]))[:, :, None]], 2)
         self.count += 1
         if self.count % 3 == 0 and self.count >= WINDOW:
             self.rows = (self.rows+[summary(self.buf).T])[-4:]

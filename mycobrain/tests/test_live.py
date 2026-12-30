@@ -73,6 +73,15 @@ class Learning(unittest.TestCase):
         self.assertEqual(f.t["co2"].n, 2*(20-12))
 
 
+class Install(unittest.TestCase):
+    def test_runs_without_training_packages(self):
+        code = ("import sys\nclass No:\n    def find_spec(self, name, *_):\n"
+                "        if name.split('.')[0] in ('torch', 'gymnasium', 'stable_baselines3'): raise ModuleNotFoundError(name)\n"
+                "sys.meta_path.insert(0, No())\nimport mycobrain.edge, mycobrain.lab, mycobrain.live.server")
+        out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=Path(__file__).parents[2])
+        self.assertEqual(out.returncode, 0, out.stderr[-500:])
+
+
 class Server(unittest.TestCase):
     def test_messages(self):
         with tempfile.TemporaryDirectory() as d:
